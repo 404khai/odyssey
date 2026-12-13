@@ -214,3 +214,13 @@ def test_model_config_aligns_rope_head_dim() -> None:
     assert cfg.rope.head_dim == 8
     assert cfg.rope.rotary_dim == 8
     assert OdysseyDecoderBlock(cfg).rope is not None
+
+
+def test_load_spec_state_dict_rejects_without_partial_copy() -> None:
+    block = OdysseyDecoderBlock(small_config(), layer_idx=0)
+    before = {k: v.clone() for k, v in block.spec_state_dict().items()}
+    other = OdysseyDecoderBlock(small_config(inter=48), layer_idx=0)
+    with pytest.raises(ValueError, match="shape"):
+        block.load_spec_state_dict(other.spec_state_dict())
+    for k, v in block.spec_state_dict().items():
+        assert torch.equal(v, before[k]), k

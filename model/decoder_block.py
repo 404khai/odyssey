@@ -179,15 +179,13 @@ class OdysseyDecoderBlock(nn.Module):
             raise KeyError(
                 f"spec state dict mismatch: missing={missing}, unexpected={unexpected}"
             )
+        for spec, name in expected.items():
+            src_shape, dst_shape = tuple(tensors[spec].shape), tuple(params[name].shape)
+            if src_shape != dst_shape:
+                raise ValueError(f"{spec}: shape {src_shape} != {dst_shape}")
         with torch.no_grad():
             for spec, name in expected.items():
-                src = tensors[spec]
-                dst = params[name]
-                if tuple(src.shape) != tuple(dst.shape):
-                    raise ValueError(
-                        f"{spec}: shape {tuple(src.shape)} != {tuple(dst.shape)}"
-                    )
-                dst.copy_(src)
+                params[name].copy_(tensors[spec])
 
     def inspect(self) -> dict[str, Any]:
         cfg = self.config
