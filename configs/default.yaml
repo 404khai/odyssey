@@ -2,7 +2,7 @@
 # All hyperparameters should eventually flow from config files.
 
 experiment:
-  id: ODY-0007
+  id: ODY-0008
   name: odyssey-attention-gqa-baseline
   seed: 42
 

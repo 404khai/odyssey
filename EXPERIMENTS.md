@@ -153,3 +153,21 @@ Details: [experiments/ODY-0006/README.md](experiments/ODY-0006/README.md)
 | Lessons | GQA broadcast + float64 GEMM parity with Phalanx; RoPE-on-Q/K must share layout conventions |
 
 Details: [experiments/ODY-0007/README.md](experiments/ODY-0007/README.md)
+
+
+---
+
+## ODY-0008 — Transformer Decoder Block
+
+| Field | Value |
+| --- | --- |
+| ID | ODY-0008 |
+| Date | 2026-12-13 |
+| Phase | 8 |
+| Purpose | Pre-norm decoder block assembly + Phalanx parity contract |
+| Config | `configs/model.yaml` (D=768, I=2048, H=12, H_kv=4) |
+| Result | **Successful** (Phalanx parity pending runtime `validate_block`) |
+| Metrics | Tiny block params 6,292,992 (×12 layers = 75,515,904); ~16 ms fwd @ B=1,S=128 CPU |
+| Lessons | Zeroed sublayer outputs give exact identity — confirms pre-norm keeps the raw residual stream |
+
+Details: [experiments/ODY-0008/README.md](experiments/ODY-0008/README.md)

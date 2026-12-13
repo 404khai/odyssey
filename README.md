@@ -6,7 +6,7 @@
 
 ---
 
-**Status:** Research Project — Phase 7 complete · **Spec v1.0.0** frozen  
+**Status:** Research Project — Phase 8 complete · **Spec v1.0.0** frozen  
 **Language:** Python 3.12+  
 **Framework:** PyTorch  
 **Target Runtime:** [Phalanx Runtime](https://github.com/404khai/phalanx)  
@@ -72,6 +72,25 @@ Docs: [`docs/architecture/swiglu.md`](docs/architecture/swiglu.md) · Spec: [`sp
 
 ---
 
+
+## Transformer Decoder Block (Phase 8)
+
+```python
+from model import OdysseyDecoderBlock, load_model_config
+block = OdysseyDecoderBlock(load_model_config(), layer_idx=0)
+y = block(x, position_offset=0)  # h = x + Attn(RMSNorm(x)); y = h + FFN(RMSNorm(h))
+block.spec_state_dict()          # weights keyed layers.{i}.attention.wq.weight, ...
+```
+
+Cross-runtime check (needs Phalanx `validate_block` bin):
+
+```bash
+python scripts/validate_block.py --phalanx-root ../phalanx
+```
+
+Docs: [docs/architecture/decoder_block.md](docs/architecture/decoder_block.md) · Spec: [spec/architecture.md](spec/architecture.md)
+
+---
 
 ## Grouped Query Attention (Phase 7)
 
@@ -285,6 +304,7 @@ MYPYPATH=tokenizer mypy --explicit-package-bases -p odyssey_tokenizer
 | ODY-0005 | RMSNorm + Phalanx parity | Successful |
 | ODY-0006 | SwiGLU + Phalanx parity | Successful |
 | ODY-0007 | GQA Attention + Phalanx parity | Successful |
+| ODY-0008 | Pre-norm decoder block | Successful (Phalanx parity pending) |
 
 ---
 

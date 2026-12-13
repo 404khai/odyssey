@@ -79,10 +79,12 @@ Development proceeds **one phase at a time**. Complete, document, commit, then w
 
 ---
 
-## Phase 8 — Transformer Block
+## Phase 8 — Transformer Block *(complete)*
 
-- Residual wiring
-- Decoder block assembly
+- Pre-norm residual wiring (`h = x + Attn(RMSNorm(x))`, `y = h + FFN(RMSNorm(h))`)
+- Decoder block assembly (`OdysseyDecoderBlock`) with Spec tensor naming
+- Phalanx `validate_block` file contract (`scripts/validate_block.py`)
+- ODY-0008 baseline
 
 ---
 
