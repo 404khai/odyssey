@@ -224,3 +224,12 @@ def test_load_spec_state_dict_rejects_without_partial_copy() -> None:
         block.load_spec_state_dict(other.spec_state_dict())
     for k, v in block.spec_state_dict().items():
         assert torch.equal(v, before[k]), k
+
+
+def test_model_config_wide_heads_get_full_rope() -> None:
+    direct = ModelConfig(hidden_size=1024, num_heads=8, num_kv_heads=2)
+    loaded = ModelConfig.from_dict(
+        {"hidden_size": 1024, "num_heads": 8, "num_kv_heads": 2}
+    )
+    assert direct.rope.head_dim == direct.rope.rotary_dim == 128
+    assert loaded.rope.rotary_dim == direct.rope.rotary_dim
