@@ -172,9 +172,11 @@ def main() -> int:
     work = (
         Path(tempfile.mkdtemp(prefix="block_val_"))
         if args.keep_work_dir is None
-        else args.keep_work_dir
+        else args.keep_work_dir.resolve()
     )
     work.mkdir(parents=True, exist_ok=True)
+    for stale in ("y_out.bin", "h_out.bin"):
+        (work / stale).unlink(missing_ok=True)
 
     manifest = {
         "shape": list(shape),
