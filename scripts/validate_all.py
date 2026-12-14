@@ -12,7 +12,15 @@ from pathlib import Path
 from odyssey.config import REPO_ROOT
 from odyssey.validation import resolve_phalanx_root
 
-COMPONENTS = ("rope", "rmsnorm", "swiglu", "attention", "block")
+COMPONENTS = (
+    "rope",
+    "rmsnorm",
+    "swiglu",
+    "attention",
+    "block",
+    "tokenizer",
+    "embeddings",
+)
 
 
 def available_binaries(root: Path) -> set[str]:

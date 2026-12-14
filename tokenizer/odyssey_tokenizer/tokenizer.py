@@ -103,6 +103,7 @@ class OdysseyTokenizer:
             unk_id=self.unk_id,
             bos_id=self.bos_id,
             eos_id=self.eos_id,
+            special_tokens=config.special_tokens,
         )
         self._decoder = BPEDecoder(
             vocabulary,
@@ -171,16 +172,33 @@ class OdysseyTokenizer:
         add_bos: bool = False,
         add_eos: bool = False,
         normalize: bool = True,
+        allow_special_tokens: bool = True,
     ) -> list[int]:
         return self._encoder.encode(
-            text, add_bos=add_bos, add_eos=add_eos, normalize=normalize
+            text,
+            add_bos=add_bos,
+            add_eos=add_eos,
+            normalize=normalize,
+            allow_special_tokens=allow_special_tokens,
         )
 
-    def decode(self, ids: list[int], *, skip_special_ids: bool = False) -> str:
-        return self._decoder.decode(ids, skip_special_ids=skip_special_ids)
+    def decode(
+        self,
+        ids: list[int],
+        *,
+        skip_special_ids: bool = False,
+        strict_utf8: bool = False,
+    ) -> str:
+        return self._decoder.decode(
+            ids, skip_special_ids=skip_special_ids, strict_utf8=strict_utf8
+        )
 
-    def encode_as_tokens(self, text: str, *, normalize: bool = True) -> list[str]:
-        tokens = self._encoder.encode_as_tokens(text, normalize=normalize)
+    def encode_as_tokens(
+        self, text: str, *, normalize: bool = True, allow_special_tokens: bool = True
+    ) -> list[str]:
+        tokens = self._encoder.encode_as_tokens(
+            text, normalize=normalize, allow_special_tokens=allow_special_tokens
+        )
         return [token.decode("latin-1", errors="replace") for token in tokens]
 
     def inspect(self, text: str) -> InspectionResult:

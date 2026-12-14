@@ -23,12 +23,19 @@ class BPEDecoder:
         self.bos_id = bos_id
         self.eos_id = eos_id
 
-    def decode(self, ids: list[int], *, skip_special_ids: bool = False) -> str:
+    def decode(
+        self,
+        ids: list[int],
+        *,
+        skip_special_ids: bool = False,
+        strict_utf8: bool = False,
+    ) -> str:
         pieces: list[bytes] = []
         for token_id in ids:
-            if skip_special_ids and token_id in {self.pad_id, self.bos_id, self.eos_id}:
-                continue
-            token = self.vocabulary.get_token(token_id)
+            try:
+                token = self.vocabulary.get_token(token_id)
+            except KeyError as exc:
+                raise ValueError(f"Unknown token ID: {token_id}") from exc
             if token in self.special_token_bytes:
                 # Control tokens are not part of the UTF-8 byte stream.
                 if not skip_special_ids:
@@ -36,9 +43,4 @@ class BPEDecoder:
                 continue
             pieces.append(token)
         raw = b"".join(pieces)
-        # If specials were kept, they are UTF-8 text mixed with byte tokens.
-        # Prefer strict UTF-8 for pure byte payloads; fall back to replace.
-        try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return raw.decode("utf-8", errors="replace")
+        return raw.decode("utf-8", errors="strict" if strict_utf8 else "replace")
