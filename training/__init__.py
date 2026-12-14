@@ -1,1 +1,5 @@
-"""Training package — optimization loops and schedulers (future phases)."""
+"""Minimal next-token training and checkpointing."""
+
+from training.trainer import Trainer, TrainingConfig
+
+__all__ = ["Trainer", "TrainingConfig"]
