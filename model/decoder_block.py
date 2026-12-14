@@ -120,8 +120,25 @@ class OdysseyDecoderBlock(nn.Module):
         x: torch.Tensor,
         *,
         position_offset: int = 0,
-    ) -> torch.Tensor:
+        past_key_value: tuple[torch.Tensor, torch.Tensor] | None = None,
+        use_cache: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         """``(B, S, D)`` → ``(B, S, D)`` following the frozen pre-norm order."""
+        if use_cache:
+            result = self.attention(
+                self.attention_norm(x),
+                position_offset=position_offset,
+                past_key_value=past_key_value,
+                use_cache=True,
+            )
+            assert isinstance(result, tuple)
+            attn_out, present = result
+            assert isinstance(present, tuple)
+            hidden = residual_add(x, attn_out)
+            output = residual_add(hidden, self.feed_forward(self.ffn_norm(hidden)))
+            return output, present
+        if past_key_value is not None:
+            raise ValueError("past_key_value requires use_cache=True")
         return self.trace(x, position_offset=position_offset).output
 
     def trace(
