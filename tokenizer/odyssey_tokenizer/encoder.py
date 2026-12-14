@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import heapq
 import re
 
 from odyssey_tokenizer.merges import MergeTable
@@ -16,29 +17,52 @@ def _apply_merges(
     if len(symbols) < 2 or not merges.merges:
         return symbols
 
-    while True:
-        # Find the adjacent pair with the best (lowest) merge rank.
-        best_rank: int | None = None
-        best_index: int | None = None
-        for index in range(len(symbols) - 1):
-            if forbidden and symbols[index] + symbols[index + 1] in forbidden:
-                continue
-            rank = merges.rank_of(symbols[index], symbols[index + 1])
-            if rank is None:
-                continue
-            if best_rank is None or rank < best_rank:
-                best_rank = rank
-                best_index = index
-        if best_index is None or best_rank is None:
-            break
-        left = symbols[best_index]
-        right = symbols[best_index + 1]
-        symbols = [
-            *symbols[:best_index],
-            left + right,
-            *symbols[best_index + 2 :],
-        ]
-    return symbols
+    values = symbols.copy()
+    size = len(values)
+    previous = [index - 1 for index in range(size)]
+    following = [index + 1 for index in range(size)]
+    following[-1] = -1
+    versions = [0] * size
+    queue: list[tuple[int, int, int, int, int]] = []
+
+    def enqueue(left: int) -> None:
+        if left < 0:
+            return
+        right = following[left]
+        if right < 0:
+            return
+        if forbidden and values[left] + values[right] in forbidden:
+            return
+        rank = merges.rank_of(values[left], values[right])
+        if rank is not None:
+            heapq.heappush(queue, (rank, left, right, versions[left], versions[right]))
+
+    for index in range(size - 1):
+        enqueue(index)
+
+    while queue:
+        _, left, right, left_version, right_version = heapq.heappop(queue)
+        if (
+            following[left] != right
+            or versions[left] != left_version
+            or versions[right] != right_version
+        ):
+            continue
+        values[left] += values[right]
+        versions[left] += 1
+        versions[right] += 1
+        following[left] = following[right]
+        if following[left] >= 0:
+            previous[following[left]] = left
+        enqueue(previous[left])
+        enqueue(left)
+
+    result = []
+    index = 0
+    while index >= 0:
+        result.append(values[index])
+        index = following[index]
+    return result
 
 
 class BPEEncoder:
