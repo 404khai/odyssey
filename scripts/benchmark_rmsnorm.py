@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import torch
@@ -14,7 +15,9 @@ from model import NormConfig, OdysseyRMSNorm
 from odyssey.config import REPO_ROOT
 
 
-def _measure(fn, *, warmup: int, repeats: int, sync_cuda: bool) -> float:
+def _measure(
+    fn: Callable[[], object], *, warmup: int, repeats: int, sync_cuda: bool
+) -> float:
     for _ in range(warmup):
         fn()
     if sync_cuda:

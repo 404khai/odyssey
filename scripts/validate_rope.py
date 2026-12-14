@@ -24,7 +24,6 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -34,18 +33,17 @@ import torch
 
 from model import OdysseyRoPE, RopeConfig
 from odyssey.config import REPO_ROOT
+from odyssey.validation import (
+    clear_outputs,
+    compare_arrays,
+    read_f32,
+    resolve_phalanx_root,
+    run_phalanx_bin,
+    write_f32,
+    write_manifest,
+)
 
-PHALANX_ROOT = REPO_ROOT.parent / "runtime"
 DEFAULT_REPORT = REPO_ROOT / "experiments" / "ODY-0004" / "rope_validation.json"
-
-
-def _write_f32(path: Path, array: np.ndarray) -> None:
-    path.write_bytes(np.ascontiguousarray(array, dtype=np.float32).tobytes())
-
-
-def _read_f32(path: Path, shape: tuple[int, ...]) -> np.ndarray:
-    data = np.frombuffer(path.read_bytes(), dtype=np.float32)
-    return data.reshape(shape).copy()
 
 
 def run_odyssey(
@@ -56,39 +54,6 @@ def run_odyssey(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     rope = OdysseyRoPE(config)
     return rope.apply_rotary(q, k, position_offset=position_offset)
-
-
-def run_phalanx(
-    work_dir: Path,
-    *,
-    phalanx_root: Path,
-    release: bool,
-) -> None:
-    """Invoke Phalanx via ``cargo run`` so ``CARGO_TARGET_DIR`` overrides work."""
-    cmd = ["cargo", "run", "--quiet", "--bin", "validate_rope"]
-    if release:
-        cmd.append("--release")
-    cmd.extend(["--", str(work_dir)])
-    subprocess.run(cmd, cwd=phalanx_root, check=True)
-
-
-def compare(
-    odyssey: np.ndarray,
-    phalanx: np.ndarray,
-    *,
-    tolerance: float,
-) -> dict[str, float | bool | str]:
-    diff = np.abs(odyssey.astype(np.float64) - phalanx.astype(np.float64))
-    max_err = float(diff.max()) if diff.size else 0.0
-    mean_err = float(diff.mean()) if diff.size else 0.0
-    passed = max_err <= tolerance
-    return {
-        "max_error": max_err,
-        "mean_error": mean_err,
-        "tolerance": tolerance,
-        "pass": passed,
-        "status": "PASS" if passed else "FAIL",
-    }
 
 
 def main() -> int:
@@ -103,12 +68,13 @@ def main() -> int:
     parser.add_argument("--position-offset", type=int, default=3)
     parser.add_argument("--scale", type=float, default=1.0, help="linear scale factor")
     parser.add_argument("--tolerance", type=float, default=1e-6)
-    parser.add_argument("--phalanx-root", type=Path, default=PHALANX_ROOT)
+    parser.add_argument("--phalanx-root", type=Path, default=None)
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--keep-work-dir", type=Path, default=None)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     args = parser.parse_args()
 
+    args.phalanx_root = resolve_phalanx_root(args.phalanx_root)
     if not args.phalanx_root.is_dir():
         print(f"Phalanx root not found: {args.phalanx_root}", file=sys.stderr)
         return 2
@@ -141,6 +107,7 @@ def main() -> int:
         else args.keep_work_dir
     )
     work.mkdir(parents=True, exist_ok=True)
+    clear_outputs(work, "q_out.bin", "k_out.bin")
 
     manifest = {
         "shape": list(shape),
@@ -152,24 +119,24 @@ def main() -> int:
         "position_offset": args.position_offset,
         "seed": args.seed,
     }
-    (work / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    write_manifest(work / "manifest.json", manifest)
+    write_f32(work / "q_in.bin", q.numpy())
+    write_f32(work / "k_in.bin", k.numpy())
+    write_f32(work / "q_ody.bin", q_ody.detach().numpy())
+    write_f32(work / "k_ody.bin", k_ody.detach().numpy())
+
+    run_phalanx_bin(
+        "validate_rope", work, phalanx_root=args.phalanx_root, release=args.release
     )
-    _write_f32(work / "q_in.bin", q.numpy())
-    _write_f32(work / "k_in.bin", k.numpy())
-    _write_f32(work / "q_ody.bin", q_ody.detach().numpy())
-    _write_f32(work / "k_ody.bin", k_ody.detach().numpy())
 
-    run_phalanx(work, phalanx_root=args.phalanx_root, release=args.release)
+    q_ph = read_f32(work / "q_out.bin", shape)
+    k_ph = read_f32(work / "k_out.bin", shape)
 
-    q_ph = _read_f32(work / "q_out.bin", shape)
-    k_ph = _read_f32(work / "k_out.bin", shape)
-
-    q_cmp = compare(q_ody.detach().numpy(), q_ph, tolerance=args.tolerance)
-    k_cmp = compare(k_ody.detach().numpy(), k_ph, tolerance=args.tolerance)
+    q_cmp = compare_arrays(q_ody.detach().numpy(), q_ph, tolerance=args.tolerance)
+    k_cmp = compare_arrays(k_ody.detach().numpy(), k_ph, tolerance=args.tolerance)
     max_err = max(float(q_cmp["max_error"]), float(k_cmp["max_error"]))
     mean_err = (float(q_cmp["mean_error"]) + float(k_cmp["mean_error"])) / 2.0
-    passed = max_err <= args.tolerance
+    passed = bool(q_cmp["pass"]) and bool(k_cmp["pass"])
 
     report = {
         "component": "RoPE",
