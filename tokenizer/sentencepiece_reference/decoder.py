@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import sentencepiece as spm
 
-    from tokenizer.sentencepiece.config import TokenizerConfig
+    from tokenizer.sentencepiece_reference.config import TokenizerConfig
 
 
 class TokenizerDecoder:

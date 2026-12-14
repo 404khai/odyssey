@@ -23,4 +23,4 @@ odyssey_tokenizer.OdysseyTokenizer
  training / evaluation / future Phalanx Runtime
 ```
 
-SentencePiece remains under `tokenizer/sentencepiece/` as a reference implementation only.
+SentencePiece remains under `tokenizer/sentencepiece_reference/` as a reference implementation only.

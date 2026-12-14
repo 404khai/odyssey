@@ -1,11 +1,14 @@
 """SentencePiece reference tokenizer (Phase 1)."""
 
-from tokenizer.sentencepiece.config import TokenizerConfig, load_tokenizer_config
-from tokenizer.sentencepiece.tokenizer import (
+from tokenizer.sentencepiece_reference.config import (
+    TokenizerConfig,
+    load_tokenizer_config,
+)
+from tokenizer.sentencepiece_reference.tokenizer import (
     OdysseySentencePieceTokenizer,
     SentencePieceTokenizer,
 )
-from tokenizer.sentencepiece.trainer import SentencePieceTrainer, TrainResult
+from tokenizer.sentencepiece_reference.trainer import SentencePieceTrainer, TrainResult
 
 __all__ = [
     "OdysseySentencePieceTokenizer",

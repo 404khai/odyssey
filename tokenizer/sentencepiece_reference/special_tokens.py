@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tokenizer.sentencepiece.config import TokenizerConfig
+from tokenizer.sentencepiece_reference.config import TokenizerConfig
 
 
 @dataclass(frozen=True, slots=True)

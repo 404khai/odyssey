@@ -9,13 +9,20 @@ from typing import Any
 
 import sentencepiece as spm
 
-from tokenizer.sentencepiece.config import TokenizerConfig, load_tokenizer_config
-from tokenizer.sentencepiece.decoder import TokenizerDecoder
-from tokenizer.sentencepiece.encoder import TokenizerEncoder
-from tokenizer.sentencepiece.normalizer import TextNormalizer
-from tokenizer.sentencepiece.special_tokens import special_token_surfaces
-from tokenizer.sentencepiece.trainer import SentencePieceTrainer, TrainResult
-from tokenizer.sentencepiece.utils import average_token_length, read_json, write_json
+from tokenizer.sentencepiece_reference.config import (
+    TokenizerConfig,
+    load_tokenizer_config,
+)
+from tokenizer.sentencepiece_reference.decoder import TokenizerDecoder
+from tokenizer.sentencepiece_reference.encoder import TokenizerEncoder
+from tokenizer.sentencepiece_reference.normalizer import TextNormalizer
+from tokenizer.sentencepiece_reference.special_tokens import special_token_surfaces
+from tokenizer.sentencepiece_reference.trainer import SentencePieceTrainer, TrainResult
+from tokenizer.sentencepiece_reference.utils import (
+    average_token_length,
+    read_json,
+    write_json,
+)
 
 
 @dataclass(slots=True)

@@ -9,7 +9,7 @@ tokenizer/
 ├── benchmarks/          # encode/decode / memory suite
 ├── tests/               # library unit + integration tests
 ├── docs/                # algorithm & architecture notes
-├── sentencepiece/       # Phase 1 reference backend
+├── sentencepiece_reference/       # Phase 1 reference backend
 └── README.md
 ```
 
@@ -81,6 +81,6 @@ A model directory contains:
 
 ## SentencePiece reference
 
-Phase 1 lives in `tokenizer/sentencepiece/` and
+Phase 1 lives in `tokenizer/sentencepiece_reference/` and
 `configs/tokenizer_sentencepiece.yaml`. It remains available for comparison
 (`ODY-0001`) but is **not** required to train Odyssey.

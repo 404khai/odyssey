@@ -56,7 +56,7 @@ packages = [
     "training",
     "evaluation",
     "tokenizer",
-    "tokenizer.sentencepiece",
+    "tokenizer.sentencepiece_reference",
     "tokenizer.cli",
     "tokenizer.benchmarks",
     "odyssey_tokenizer",
