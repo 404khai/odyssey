@@ -31,9 +31,7 @@ jobs:
         run: ruff check .
 
       - name: Type check (mypy)
-        run: |
-          mypy odyssey model tokenizer training evaluation
-          MYPYPATH=tokenizer mypy --explicit-package-bases -p odyssey_tokenizer
+        run: mypy
 
       - name: Tests
         run: pytest

@@ -270,9 +270,19 @@ pytest
 black --check .
 ruff check .
 isort --check-only .
-mypy odyssey model tokenizer training evaluation
-MYPYPATH=tokenizer mypy --explicit-package-bases -p odyssey_tokenizer
+mypy
 ```
+
+Mypy uses the `mypy_packages/odyssey_tokenizer` symlink to check the mapped
+top-level tokenizer package alongside the rest of the repository without
+confusing it with `tokenizer.sentencepiece`.
+
+To validate available Phalanx binaries, run `python scripts/validate_all.py
+--report-dir /tmp/odyssey-validation`. The harness defaults to `../phalanx`
+(falling back to `../runtime`); `PHALANX_ROOT` or `--phalanx-root` overrides
+the default. Missing binaries are reported as skipped, while numerical or
+execution failures make the command fail, as does having no available validators.
+The same root options work with the individual validators.
 
 ---
 

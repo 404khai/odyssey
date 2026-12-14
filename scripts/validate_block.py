@@ -44,18 +44,17 @@ import torch
 
 from model import ModelConfig, OdysseyDecoderBlock
 from odyssey.config import REPO_ROOT
+from odyssey.validation import (
+    clear_outputs,
+    compare_arrays,
+    read_f32,
+    resolve_phalanx_root,
+    run_phalanx_bin,
+    write_f32,
+    write_manifest,
+)
 
-PHALANX_ROOT = REPO_ROOT.parent / "runtime"
 DEFAULT_REPORT = REPO_ROOT / "experiments" / "ODY-0008" / "block_validation.json"
-
-
-def _write_f32(path: Path, array: np.ndarray) -> None:
-    path.write_bytes(np.ascontiguousarray(array, dtype=np.float32).tobytes())
-
-
-def _read_f32(path: Path, shape: tuple[int, ...]) -> np.ndarray:
-    data = np.frombuffer(path.read_bytes(), dtype=np.float32)
-    return data.reshape(shape).copy()
 
 
 def build_block(args: argparse.Namespace) -> OdysseyDecoderBlock:
@@ -99,36 +98,6 @@ def randomize_weights(block: OdysseyDecoderBlock) -> dict[str, torch.Tensor]:
     }
 
 
-def run_phalanx(work_dir: Path, *, phalanx_root: Path, release: bool) -> None:
-    cmd = ["cargo", "run", "--quiet", "--bin", "validate_block"]
-    if release:
-        cmd.append("--release")
-    cmd.extend(["--", str(work_dir)])
-    subprocess.run(cmd, cwd=phalanx_root, check=True)
-
-
-def compare(
-    odyssey: np.ndarray,
-    phalanx: np.ndarray,
-    *,
-    tolerance: float,
-) -> dict[str, float | bool | str]:
-    diff = np.abs(odyssey.astype(np.float64) - phalanx.astype(np.float64))
-    max_err = float(diff.max()) if diff.size else 0.0
-    mean_err = float(diff.mean()) if diff.size else 0.0
-    rel = diff / (np.abs(odyssey.astype(np.float64)) + 1e-8)
-    max_rel = float(rel.max()) if rel.size else 0.0
-    passed = max_err <= tolerance
-    return {
-        "max_error": max_err,
-        "mean_error": mean_err,
-        "max_relative_error": max_rel,
-        "tolerance": tolerance,
-        "pass": passed,
-        "status": "PASS" if passed else "FAIL",
-    }
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
@@ -148,12 +117,13 @@ def main() -> int:
         default=1e-3,
         help="abs tolerance (default 1e-3: GEMM accum order, as Attention/SwiGLU)",
     )
-    parser.add_argument("--phalanx-root", type=Path, default=PHALANX_ROOT)
+    parser.add_argument("--phalanx-root", type=Path, default=None)
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--keep-work-dir", type=Path, default=None)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     args = parser.parse_args()
 
+    args.phalanx_root = resolve_phalanx_root(args.phalanx_root)
     if not args.phalanx_root.is_dir():
         print(f"Phalanx root not found: {args.phalanx_root}", file=sys.stderr)
         return 2
@@ -175,8 +145,7 @@ def main() -> int:
         else args.keep_work_dir.resolve()
     )
     work.mkdir(parents=True, exist_ok=True)
-    for stale in ("y_out.bin", "h_out.bin"):
-        (work / stale).unlink(missing_ok=True)
+    clear_outputs(work, "y_out.bin", "h_out.bin")
 
     manifest = {
         "shape": list(shape),
@@ -191,17 +160,17 @@ def main() -> int:
         "position_offset": args.position_offset,
         "seed": args.seed,
     }
-    (work / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
-    _write_f32(work / "x_in.bin", x.numpy())
+    write_manifest(work / "manifest.json", manifest)
+    write_f32(work / "x_in.bin", x.numpy())
     for name, tensor in weights.items():
-        _write_f32(work / f"{name}.bin", tensor.detach().numpy())
-    _write_f32(work / "y_ody.bin", trace.output.numpy())
-    _write_f32(work / "h_ody.bin", trace.hidden.numpy())
+        write_f32(work / f"{name}.bin", tensor.detach().numpy())
+    write_f32(work / "y_ody.bin", trace.output.numpy())
+    write_f32(work / "h_ody.bin", trace.hidden.numpy())
 
     try:
-        run_phalanx(work, phalanx_root=args.phalanx_root, release=args.release)
+        run_phalanx_bin(
+            "validate_block", work, phalanx_root=args.phalanx_root, release=args.release
+        )
     except subprocess.CalledProcessError as err:
         print(
             f"Phalanx validate_block failed (exit {err.returncode}); does "
@@ -210,13 +179,17 @@ def main() -> int:
         )
         return 2
 
-    y_ph = _read_f32(work / "y_out.bin", shape)
-    cmp = compare(trace.output.numpy(), y_ph, tolerance=args.tolerance)
+    y_ph = read_f32(work / "y_out.bin", shape)
+    cmp = compare_arrays(
+        trace.output.numpy(), y_ph, tolerance=args.tolerance, relative=True
+    )
     passed = bool(cmp["pass"])
     hidden_cmp = None
     if (work / "h_out.bin").is_file():
-        h_ph = _read_f32(work / "h_out.bin", shape)
-        hidden_cmp = compare(trace.hidden.numpy(), h_ph, tolerance=args.tolerance)
+        h_ph = read_f32(work / "h_out.bin", shape)
+        hidden_cmp = compare_arrays(
+            trace.hidden.numpy(), h_ph, tolerance=args.tolerance, relative=True
+        )
         passed = passed and bool(hidden_cmp["pass"])
 
     report = {

@@ -108,8 +108,9 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 check_untyped_defs = true
 ignore_missing_imports = true
-packages = ["model", "tokenizer", "training", "evaluation", "odyssey"]
-exclude = "(?x)(^tokenizer/odyssey_tokenizer/)"
+packages = ["model", "tokenizer", "training", "evaluation", "odyssey", "scripts", "odyssey_tokenizer"]
+mypy_path = "$MYPY_CONFIG_FILE_DIR/mypy_packages"
+exclude = "^tokenizer/odyssey_tokenizer/"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "tokenizer/tests"]

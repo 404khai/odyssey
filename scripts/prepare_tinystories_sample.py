@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
 
     try:
-        from datasets import load_dataset
+        from datasets.load import load_dataset
     except ImportError as exc:  # pragma: no cover
         raise SystemExit("datasets package is required") from exc
 
