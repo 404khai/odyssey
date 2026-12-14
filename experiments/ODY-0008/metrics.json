@@ -1,0 +1,17 @@
+{
+  "component": "DecoderBlock",
+  "model": "odyssey-tiny",
+  "batch": 1,
+  "seq": 128,
+  "parameter_count": 6292992,
+  "parameter_count_stack": 75515904,
+  "num_layers": 12,
+  "memory_bytes": 25171968,
+  "parameters": {
+    "attention": 1572864,
+    "feed_forward": 4718592,
+    "norms": 1536
+  },
+  "forward_latency_ms": 16.143739699998605,
+  "tokens_per_sec": 7928.770060632919
+}

@@ -15,6 +15,22 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.8.0] — 2026-12-13
+
+### Added
+
+- Pre-norm Transformer decoder block (`model.OdysseyDecoderBlock`, `DecoderBlockTrace`)
+- Spec logical tensor naming for block weights (`spec_state_dict` / `load_spec_state_dict`)
+- Cross-implementation validator `scripts/validate_block.py` defining the Phalanx `validate_block` contract
+- Benchmark `scripts/benchmark_block.py`, experiment `ODY-0008`
+
+### Fixed
+
+- `ModelConfig` now aligns `rope.head_dim` with `hidden_size // num_heads`
+- `odyssey.__version__` was stale (0.6.0); now matches the package version
+
+---
+
 ## [0.7.0] — 2026-07-29
 
 ### Added

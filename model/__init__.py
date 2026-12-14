@@ -1,6 +1,7 @@
 """Model package — decoder-only transformer components.
 
 Phase 3–6: embeddings, RoPE, RMSNorm, SwiGLU. Phase 7: GQA attention.
+Phase 8: pre-norm decoder block.
 """
 
 from model.attention import OdysseyAttention, OdysseyMultiHeadAttention
@@ -18,6 +19,11 @@ from model.config import (
     load_norm_config,
     load_rope_config,
 )
+from model.decoder_block import (
+    SPEC_PARAMETER_NAMES,
+    DecoderBlockTrace,
+    OdysseyDecoderBlock,
+)
 from model.embeddings import EmbeddingInspection, OdysseyEmbedding
 from model.feedforward import OdysseyFeedForward, build_feed_forward
 from model.gqa import OdysseyGQA
@@ -29,12 +35,14 @@ from model.swiglu import OdysseySwiGLU
 
 __all__ = [
     "AttentionConfig",
+    "DecoderBlockTrace",
     "EmbeddingConfig",
     "EmbeddingInspection",
     "FeedForwardConfig",
     "ModelConfig",
     "NormConfig",
     "OdysseyAttention",
+    "OdysseyDecoderBlock",
     "OdysseyEmbedding",
     "OdysseyFeedForward",
     "OdysseyGQA",
@@ -43,6 +51,7 @@ __all__ = [
     "OdysseyRoPE",
     "OdysseySwiGLU",
     "RopeConfig",
+    "SPEC_PARAMETER_NAMES",
     "build_feed_forward",
     "describe_residual_flow",
     "describe_strategy",

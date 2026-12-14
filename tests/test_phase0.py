@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version() -> None:
-    assert __version__ == "0.6.0"
+    assert __version__ == "0.8.0"
 
 
 def test_package_imports() -> None:
@@ -43,7 +43,7 @@ def test_config_loads() -> None:
     assert config["tokenizer"]["path"] == "assets/tokenizer/bpe/odyssey.model"
     assert config["tokenizer"]["type"] == "bpe"
     assert config["tokenizer"]["config"] == "configs/tokenizer.yaml"
-    assert config["experiment"]["id"] == "ODY-0007"
+    assert config["experiment"]["id"] == "ODY-0008"
     assert config["model"]["embedding"]["init_strategy"] == "xavier_uniform"
     assert config["model"]["rope"]["theta"] == 10000.0
     assert config["model"]["norm"]["type"] == "rmsnorm"

@@ -1,0 +1,19 @@
+# ODY-0008 snapshot
+block:
+  ordering: pre-norm
+  hidden_size: 768
+  intermediate_size: 2048
+  num_heads: 12
+  num_kv_heads: 4
+  head_dim: 64
+  rms_norm_eps: 1.0e-6
+  rope: true
+validation_default:
+  batch: 2
+  seq: 8
+  num_heads: 8
+  num_kv_heads: 2
+  head_dim: 8
+  intermediate_size: 128
+  apply_rope: true
+  tolerance: 1.0e-3

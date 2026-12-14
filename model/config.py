@@ -436,6 +436,23 @@ class ModelConfig:
 
         # Keep nested attention aligned with top-level head layout.
         expected_head_dim = self.hidden_size // self.num_heads
+        if self.rope.head_dim != expected_head_dim:
+            full = self.rope.rotary_dim == self.rope.head_dim
+            rotary = (
+                expected_head_dim
+                if full
+                else min(self.rope.rotary_dim, expected_head_dim)
+            )
+            self.rope = RopeConfig(
+                theta=self.rope.theta,
+                head_dim=expected_head_dim,
+                rotary_dim=rotary - rotary % 2,
+                max_position_embeddings=self.rope.max_position_embeddings,
+                scaling=self.rope.scaling,
+                scaling_factor=self.rope.scaling_factor,
+                device=self.rope.device,
+                dtype=self.rope.dtype,
+            )
         if (
             self.attention.num_heads != self.num_heads
             or self.attention.num_kv_heads != self.num_kv_heads
