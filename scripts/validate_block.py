@@ -19,8 +19,8 @@ Inputs written to ``<work_dir>`` (row-major float32 little-endian):
   ``w_o.bin`` ``(D, H·d)``
 - ``w_gate.bin`` / ``w_up.bin`` ``(I, D)`` · ``w_down.bin`` ``(D, I)``
 
-Phalanx must write ``y_out.bin`` ``(B, S, D)``; ``h_out.bin`` (post-attention
-residual) is optional and compared when present.
+Phalanx writes ``y_out.bin`` ``(B, S, D)``. If a runtime also writes
+``h_out.bin`` (post-attention residual), it is compared when present.
 
 Example
 -------

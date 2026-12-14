@@ -3,7 +3,7 @@
 
 experiment:
   id: ODY-0008
-  name: odyssey-attention-gqa-baseline
+  name: odyssey-decoder-block-baseline
   seed: 42
 
 model:

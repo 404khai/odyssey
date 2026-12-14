@@ -295,7 +295,6 @@ def export_gguf(
         "llama.attention.layer_norm_rms_epsilon": (_F32, config.norm.epsilon),
         "llama.rope.dimension_count": (_U32, rope.rotary_dim),
         "llama.rope.freq_base": (_F32, rope.theta),
-        "llama.rope.scaling.type": (_STRING, rope.scaling),
         "odyssey.spec.version": (_STRING, "1.0.0"),
         "odyssey.weight_tying": (_BOOL, weight_tying),
         "odyssey.activation": (_STRING, "swiglu"),
@@ -303,6 +302,7 @@ def export_gguf(
         "odyssey.tokenizer_version": (_U32, 1),
     }
     if rope.scaling == "linear":
+        metadata["llama.rope.scaling.type"] = (_STRING, rope.scaling)
         metadata["llama.rope.scaling.factor"] = (_F32, rope.scaling_factor)
     metadata.update(_tokenizer_metadata(tokenizer, config.vocab_size))
     destination = Path(path)

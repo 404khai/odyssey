@@ -282,6 +282,18 @@ def test_empty_merges_tying_and_noncontiguous_tensor(
     )
 
 
+def test_unscaled_rope_omits_optional_scaling_metadata(
+    tmp_path: Path, sample: tuple
+) -> None:
+    config, tokenizer, state = sample
+    config.rope = RopeConfig(head_dim=4, rotary_dim=4)
+    metadata, _, _, _ = read_gguf(
+        export_gguf(tmp_path / "unscaled.gguf", state, config, tokenizer)
+    )
+    assert "llama.rope.scaling.type" not in metadata
+    assert "llama.rope.scaling.factor" not in metadata
+
+
 def test_actual_decoder_block_spec_names(tmp_path: Path, sample: tuple) -> None:
     config, tokenizer, state = sample
     for layer in range(config.num_layers):
