@@ -133,6 +133,27 @@ def test_all_missing_binaries_is_an_error(tmp_path, monkeypatch, capsys):
     assert "No Phalanx validator binaries are available" in output.err
 
 
+def test_all_dispatches_model_to_decoder_binary(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        validate_all, "available_binaries", lambda root: {"validate_decoder"}
+    )
+    calls = []
+
+    def run(cmd, *, check):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(validate_all.subprocess, "run", run)
+    assert (
+        validate_all.main(
+            ["--phalanx-root", str(tmp_path), "--report-dir", str(tmp_path / "reports")]
+        )
+        == 0
+    )
+    assert len(calls) == 1
+    assert calls[0][1].endswith("validate_model.py")
+
+
 def test_metadata_discovers_cargo_bins(tmp_path, monkeypatch):
     manifest = tmp_path / "Cargo.toml"
     metadata = {
@@ -166,11 +187,15 @@ def test_validators_remove_stale_outputs_and_write_reports(
         outputs = ("tokenizer_out.json",)
     if component == "block":
         outputs += ("h_out.bin",)
+    if component == "model":
+        outputs = ("logits.bin",)
     for output in outputs:
         (work / output).write_bytes(b"stale")
 
     def run(binary, work_dir, *, phalanx_root, release):
-        assert binary == f"validate_{component}"
+        assert binary == (
+            "validate_decoder" if component == "model" else f"validate_{component}"
+        )
         assert phalanx_root == tmp_path
         assert not release
         assert all(not (work_dir / output).exists() for output in outputs)
@@ -178,6 +203,8 @@ def test_validators_remove_stale_outputs_and_write_reports(
             source = output.replace("_out.bin", "_ody.bin").replace(
                 "_out.json", "_ody.json"
             )
+            if component == "model":
+                source = "logits_ody.bin"
             (work_dir / output).write_bytes((work_dir / source).read_bytes())
 
     monkeypatch.setattr(module, "run_phalanx_bin", run)
@@ -185,6 +212,10 @@ def test_validators_remove_stale_outputs_and_write_reports(
         monkeypatch.setattr(
             module, "available_binaries", lambda root: {f"validate_{component}"}
         )
+    if component == "model":
+        binary = tmp_path / "src" / "bin" / "validate_decoder.rs"
+        binary.parent.mkdir(parents=True)
+        binary.touch()
     report = tmp_path / "report.json"
     monkeypatch.setattr(
         sys,

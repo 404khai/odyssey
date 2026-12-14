@@ -18,6 +18,7 @@ COMPONENTS = (
     "swiglu",
     "attention",
     "block",
+    "model",
     "tokenizer",
     "embeddings",
 )
@@ -65,7 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     for component in COMPONENTS:
         report = (args.report_dir / f"{component}_validation.json").resolve()
         report.unlink(missing_ok=True)
-        if f"validate_{component}" not in binaries:
+        binary = "validate_decoder" if component == "model" else f"validate_{component}"
+        if binary not in binaries:
             results[component] = "SKIPPED-MISSING-BIN"
             continue
         cmd = [

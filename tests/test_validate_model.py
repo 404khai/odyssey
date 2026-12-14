@@ -1,4 +1,4 @@
-"""Validate the decoder harness contract without claiming runtime parity."""
+"""Validate the GGUF decoder harness contract without requiring the runtime."""
 
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ def test_missing_runtime_binary_is_explicit(
 def test_harness_writes_contract_and_compares(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
-    binary = tmp_path / "src" / "bin" / "validate_model.rs"
+    binary = tmp_path / "src" / "bin" / "validate_decoder.rs"
     binary.parent.mkdir(parents=True)
     binary.touch()
     work = tmp_path / "work"
     work.mkdir()
-    (work / "logits_out.bin").write_bytes(b"stale")
+    (work / "logits.bin").write_bytes(b"stale")
     report = tmp_path / "report.json"
     monkeypatch.setattr(
         sys,
@@ -41,18 +41,18 @@ def test_harness_writes_contract_and_compares(
             "--report",
             str(report),
             "--tied",
+            "--cached",
         ],
     )
 
     def fake_runtime(binary, work_dir, *, phalanx_root, release):
-        assert binary == "validate_model"
-        assert not (work_dir / "logits_out.bin").exists()
+        assert binary == "validate_decoder"
+        assert not (work_dir / "logits.bin").exists()
         manifest = json.loads((work_dir / "manifest.json").read_text())
-        assert manifest["weight_tying"]
-        assert (work_dir / "token_ids.bin").stat().st_size == 2 * 8 * 4
-        assert (work_dir / "layers.0.attention.wq.weight.bin").is_file()
-        assert not (work_dir / "output.weight.bin").exists()
-        (work_dir / "logits_out.bin").write_bytes(
+        assert manifest["cached"] is True
+        assert len(manifest["tokens"]) == 2 * 8
+        assert (work_dir / manifest["model"]).read_bytes().startswith(b"GGUF")
+        (work_dir / "logits.bin").write_bytes(
             (work_dir / "logits_ody.bin").read_bytes()
         )
 

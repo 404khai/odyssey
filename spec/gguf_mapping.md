@@ -61,6 +61,9 @@ When `weight_tying=true`, GGUF may omit `output.weight`; Phalanx must reuse `tok
 | `rope_theta` | `llama.rope.freq_base` |
 | `rope_scaling` | `llama.rope.scaling.*` / legacy `llama.rope.scale` |
 
+For unscaled RoPE, the exporter omits the optional scaling keys; readers
+interpret their absence as `none`. Linear scaling includes type and factor.
+
 Additional required Odyssey metadata:
 
 | Key | Storage |

@@ -6,7 +6,7 @@
 
 ---
 
-**Status:** Research Project — Phase 8 complete · **Spec v1.0.0** frozen  
+**Status:** Research Project — Phase 9 complete · **Spec v1.0.0** frozen<br>
 **Language:** Python 3.12+  
 **Framework:** PyTorch  
 **Target Runtime:** [Phalanx Runtime](https://github.com/404khai/phalanx)  
@@ -38,6 +38,8 @@ Odyssey is a research repository for building a small, carefully engineered deco
 | 5 | **RMSNorm** + pre-norm residuals + Phalanx validation |
 | 6 | **SwiGLU** (`OdysseySwiGLU`) + Phalanx validation |
 | 7 | **GQA Attention** (`OdysseyAttention`) + Phalanx validation |
+| 8 | **Transformer decoder block** (`OdysseyDecoderBlock`) |
+| 9 | **Decoder model**, KV cache, and reference sampler (`OdysseyModel`) |
 
 ```mermaid
 flowchart TD
@@ -124,8 +126,6 @@ Cross-check against Phalanx Runtime (must PASS):
 
 ```bash
 python scripts/validate_rmsnorm.py
-# or from monorepo root:
-python ../validation/test_rmsnorm.py
 ```
 
 Docs: [`docs/architecture/rmsnorm.md`](docs/architecture/rmsnorm.md) · Spec: [`spec/rmsnorm.md`](spec/rmsnorm.md)
@@ -203,7 +203,7 @@ ids = tokenizer.encode("Build authentication API")
 text = tokenizer.decode(ids)
 ```
 
-Training and Phalanx Runtime can share the same artifacts (`vocab.json` + `merges.txt`). A future Rust port should preserve identical behavior.
+Training and Phalanx Runtime can share tokenizer artifacts via GGUF.
 
 ### Training
 
@@ -283,6 +283,8 @@ To validate available Phalanx binaries, run `python scripts/validate_all.py
 the default. Missing binaries are reported as skipped, while numerical or
 execution failures make the command fail, as does having no available validators.
 The same root options work with the individual validators.
+The model validator exports a temporary GGUF for Phalanx `validate_decoder`;
+pass `--tied` and/or `--cached` to exercise those modes.
 
 ---
 
@@ -298,7 +300,9 @@ The same root options work with the individual validators.
 | 5 | RMSNorm + residuals (+ Phalanx validation) | **Complete** |
 | 6 | SwiGLU FFN (+ Phalanx validation) | **Complete** |
 | 7 | GQA Attention (+ Phalanx validation) | **Complete** |
-| 8–20 | Decoder block → Odyssey v1 | Planned |
+| 8 | Decoder block | **Complete** |
+| 9 | Decoder model, KV cache, reference sampler | **Complete** |
+| 10–20 | Training → Odyssey v1 | Planned |
 
 ---
 
@@ -314,7 +318,7 @@ The same root options work with the individual validators.
 | ODY-0005 | RMSNorm + Phalanx parity | Successful |
 | ODY-0006 | SwiGLU + Phalanx parity | Successful |
 | ODY-0007 | GQA Attention + Phalanx parity | Successful |
-| ODY-0008 | Pre-norm decoder block | Successful (Phalanx parity pending) |
+| ODY-0008 | Pre-norm decoder block | Successful |
 
 ---
 
