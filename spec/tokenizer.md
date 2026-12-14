@@ -75,7 +75,11 @@ Normalization must be bit-identical across implementations for the same flags.
 3. Map bytes / merges via learned BPE merge table (greedy by merge priority).
 4. Optionally prepend `bos_id` / append `eos_id`.
 
-Decoding reverses merges/bytes to UTF-8; invalid sequences must fail loudly or use a documented replacement policy — Spec v1 prefers **failure on corrupt id streams** in library mode.
+After normalization, registered special-token surfaces are recognized before BPE;
+the longest surface wins on overlap and merges never cross a special-token boundary.
+`allow_special_tokens=false` treats surfaces as ordinary text. Decoding rejects
+unknown IDs. The default replaces malformed UTF-8; `strict_utf8=true` raises
+`UnicodeDecodeError`. `skip_special_ids=true` omits all registered specials.
 
 ---
 

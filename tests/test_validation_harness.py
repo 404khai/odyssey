@@ -162,6 +162,8 @@ def test_validators_remove_stale_outputs_and_write_reports(
     work = tmp_path / "work"
     work.mkdir()
     outputs = ("q_out.bin", "k_out.bin") if component == "rope" else ("y_out.bin",)
+    if component == "tokenizer":
+        outputs = ("tokenizer_out.json",)
     if component == "block":
         outputs += ("h_out.bin",)
     for output in outputs:
@@ -173,10 +175,16 @@ def test_validators_remove_stale_outputs_and_write_reports(
         assert not release
         assert all(not (work_dir / output).exists() for output in outputs)
         for output in outputs:
-            source = output.replace("_out.bin", "_ody.bin")
+            source = output.replace("_out.bin", "_ody.bin").replace(
+                "_out.json", "_ody.json"
+            )
             (work_dir / output).write_bytes((work_dir / source).read_bytes())
 
     monkeypatch.setattr(module, "run_phalanx_bin", run)
+    if component in {"tokenizer", "embeddings"}:
+        monkeypatch.setattr(
+            module, "available_binaries", lambda root: {f"validate_{component}"}
+        )
     report = tmp_path / "report.json"
     monkeypatch.setattr(
         sys,
