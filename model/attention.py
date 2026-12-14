@@ -92,9 +92,19 @@ class OdysseyAttention(nn.Module):
         *,
         position_offset: int = 0,
         return_weights: bool = False,
-    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+        past_key_value: tuple[torch.Tensor, torch.Tensor] | None = None,
+        use_cache: bool = False,
+    ) -> (
+        torch.Tensor
+        | tuple[torch.Tensor, torch.Tensor]
+        | tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]
+    ):
         """``(B, S, D)`` → ``(B, S, D)``; optionally also return attn weights."""
         self.validate_input(x)
+        if past_key_value is not None and not use_cache:
+            raise ValueError("past_key_value requires use_cache=True")
+        if use_cache and return_weights:
+            raise ValueError("return_weights and use_cache cannot be combined")
         q, k, v = self.projections.project_qkv(x)
 
         qh = reshape_to_heads(q, self.config.num_heads)
@@ -110,6 +120,11 @@ class OdysseyAttention(nn.Module):
             )
             qh = rope_layout_to_heads(q_rope)
             kh = rope_layout_to_heads(k_rope)
+
+        if past_key_value is not None:
+            kh = torch.cat((past_key_value[0], kh), dim=2)
+            vh = torch.cat((past_key_value[1], vh), dim=2)
+        present = (kh, vh)
 
         from model.attention_math import expand_kv_heads
 
@@ -127,6 +142,8 @@ class OdysseyAttention(nn.Module):
         merged = merge_heads(ctx)
         out = self.projections.project_output(merged)
         out = out.to(dtype=x.dtype)
+        if use_cache:
+            return out, present
         if return_weights:
             return out, weights
         return out

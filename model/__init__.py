@@ -28,9 +28,11 @@ from model.embeddings import EmbeddingInspection, OdysseyEmbedding
 from model.feedforward import OdysseyFeedForward, build_feed_forward
 from model.gqa import OdysseyGQA
 from model.initialization import describe_strategy, initialize_embedding
+from model.model import KVCache, OdysseyModel
 from model.residual import describe_residual_flow, pre_norm_residual, residual_add
 from model.rmsnorm import OdysseyRMSNorm
 from model.rope import OdysseyRoPE
+from model.sampling import sample
 from model.swiglu import OdysseySwiGLU
 
 __all__ = [
@@ -39,6 +41,7 @@ __all__ = [
     "EmbeddingConfig",
     "EmbeddingInspection",
     "FeedForwardConfig",
+    "KVCache",
     "ModelConfig",
     "NormConfig",
     "OdysseyAttention",
@@ -47,6 +50,7 @@ __all__ = [
     "OdysseyFeedForward",
     "OdysseyGQA",
     "OdysseyMultiHeadAttention",
+    "OdysseyModel",
     "OdysseyRMSNorm",
     "OdysseyRoPE",
     "OdysseySwiGLU",
@@ -64,4 +68,5 @@ __all__ = [
     "load_rope_config",
     "pre_norm_residual",
     "residual_add",
+    "sample",
 ]
