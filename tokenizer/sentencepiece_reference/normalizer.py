@@ -11,7 +11,10 @@ import re
 import unicodedata
 from typing import Literal, cast
 
-from tokenizer.sentencepiece.config import NormalizationConfig, TokenizerConfig
+from tokenizer.sentencepiece_reference.config import (
+    NormalizationConfig,
+    TokenizerConfig,
+)
 
 _WHITESPACE_RE = re.compile(r"[^\S\n]+")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")

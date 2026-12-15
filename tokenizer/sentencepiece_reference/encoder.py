@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tokenizer.sentencepiece.normalizer import TextNormalizer
+from tokenizer.sentencepiece_reference.normalizer import TextNormalizer
 
 if TYPE_CHECKING:
     import sentencepiece as spm
 
-    from tokenizer.sentencepiece.config import TokenizerConfig
+    from tokenizer.sentencepiece_reference.config import TokenizerConfig
 
 
 class TokenizerEncoder:

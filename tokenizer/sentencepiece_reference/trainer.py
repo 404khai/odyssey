@@ -10,9 +10,12 @@ from typing import Any
 
 import sentencepiece as spm
 
-from tokenizer.sentencepiece.config import TokenizerConfig, load_tokenizer_config
-from tokenizer.sentencepiece.normalizer import TextNormalizer
-from tokenizer.sentencepiece.utils import ensure_parent, write_json
+from tokenizer.sentencepiece_reference.config import (
+    TokenizerConfig,
+    load_tokenizer_config,
+)
+from tokenizer.sentencepiece_reference.normalizer import TextNormalizer
+from tokenizer.sentencepiece_reference.utils import ensure_parent, write_json
 
 
 @dataclass(slots=True)
